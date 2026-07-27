@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Pro Intro Animation with Slide Out</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Teko:wght@700&family=Prompt:wght@400;700&display=swap');
+        
+        body {
+            margin: 0;
+            background: transparent;
+            font-family: 'Prompt', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- คอนเทนเนอร์หลัก --- */
+        .intro-box {
+            display: flex;
+            align-items: center;
+            background: rgba(10, 10, 15, 0.95);
+            border: 2px solid #ffcc00;
+            border-radius: 16px;
+            padding: 35px 60px;
+            box-shadow: 0 0 50px rgba(255, 204, 0, 0.4);
+            
+            /* ค่าเริ่มต้นตอนซ่อน */
+            opacity: 0;
+            transform: translateY(100px) scale(0.9);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* คลาสสั่งให้แสดงผล (เลื่อนขึ้นมาเปิด) */
+        .intro-box.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* คลาสสั่งให้ปิด (เลื่อนลง/จางหายไป) */
+        .intro-box.hide {
+            opacity: 0;
+            transform: translateY(-100px) scale(0.9);
+            transition: all 0.5s ease-in;
+        }
+
+        .side {
+            text-align: center;
+            width: 280px;
+        }
+
+        .side img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+        }
+
+        .code {
+            font-size: 20px;
+            color: #ffcc00;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .pname {
+            font-size: 28px;
+            color: white;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .versus {
+            font-family: 'Teko', sans-serif;
+            font-size: 70px;
+            color: #ff3333;
+            margin: 0 45px;
+            font-style: italic;
+            text-shadow: 0 0 20px rgba(255, 51, 51, 0.8);
+        }
+
+        /* --- หัวข้อด้านบน --- */
+        .badge-title {
+            position: absolute;
+            top: 25px;
+            font-family: 'Teko', sans-serif;
+            font-size: 32px;
+            color: white;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, #d32f2f, #ff5252);
+            padding: 4px 40px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            
+            opacity: 0;
+            transform: translateY(-40px);
+            transition: all 0.5s ease-out;
+        }
+
+        .badge-title.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .badge-title.hide {
+            opacity: 0;
+            transform: translateY(-40px);
+            transition: all 0.3s ease-in;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="badge-title" id="badgeTitle">BADMINTON LIVE STREAM</div>
+
+    <div class="intro-box" id="introBox">
+        <div class="side">
+            <img id="inLogo1" src="" alt="Logo 1">
+            <div class="code" id="inCountry1">THA</div>
+            <div class="pname" id="inName1">Kunlavut V.</div>
+        </div>
+
+        <div class="versus">VS</div>
+
+        <div class="side">
+            <img id="inLogo2" src="" alt="Logo 2">
+            <div class="code" id="inCountry2">DEN</div>
+            <div class="pname" id="inName2">Viktor Axelsen</div>
+        </div>
+    </div>
+
+    <script>
+        // โหลดข้อมูลทีม
+        if(localStorage.getItem('badmintonData')) {
+            const data = JSON.parse(localStorage.getItem('badmintonData'));
+            document.getElementById('inCountry1').innerText = data.country1;
+            document.getElementById('inName1').innerText = data.name1;
+            document.getElementById('inCountry2').innerText = data.country2;
+            document.getElementById('inName2').innerText = data.name2;
+            if(data.logo1) document.getElementById('inLogo1').src = data.logo1;
+            if(data.logo2) document.getElementById('inLogo2').src = data.logo2;
+        }
+
+        // --- ระบบจับจังหวะเปิด/ปิดอัตโนมัติเมื่อ OBS ซ่อนหรือแสดง Source ---
+        // OBS จะส่งสัญญาณ visibilitychange เมื่อคุณคลิกเปิดตา/ปิดตาที่หน้า Sources
+        document.addEventListener("visibilitychange", function() {
+            const box = document.getElementById('introBox');
+            const title = document.getElementById('badgeTitle');
+
+            if (document.hidden) {
+                // สั่งปิด: เล่นแอนิเมชันเลื่อนออก
+                box.classList.remove('show');
+                box.classList.add('hide');
+                title.classList.remove('show');
+                title.classList.add('hide');
+            } else {
+                // สั่งเปิด: เล่นแอนิเมชันเลื่อนขึ้นมา
+                box.classList.remove('hide');
+                box.classList.add('show');
+                title.classList.remove('hide');
+                title.classList.add('show');
+            }
+        });
+
+        // สั่งให้แสดงผลทันทีเมื่อเปิดไฟล์ครั้งแรก
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('introBox').classList.add('show');
+                document.getElementById('badgeTitle').classList.add('show');
+            }, 100);
+        };
+    </script>
+</body>
+</html>

@@ -1,543 +1,200 @@
 <!DOCTYPE html>
 <html lang="th">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>ลงทะเบียนค่าย...</title>
-        <meta name="description" content="ลงทะเบียนค่าย" />
-        <meta name="author" content="Natthaphon Jaroenthat" />
-        <link rel="icon" type="image/png" href="logo.png" />
-        <meta property="og:title" content="ค่าย...." />
-        <meta property="og:description" content="ระบบลงทะเบียนค่าย" />
-        <meta property="og:image" content="cover.png" />
-        <meta property="og:type" content="website" />
-        <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+Myanmar:wght@400;500&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="style.css" />
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <title>Pro Badminton Scoreboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Teko:wght@600;700&family=Prompt:wght@400;600;700&display=swap');
+
+        body {
+            margin: 0;
+            background-color: transparent;
+            font-family: 'Prompt', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+        .board-wrapper {
+            display: flex;
+            background: linear-gradient(135deg, rgba(15, 15, 20, 0.95), rgba(30, 30, 40, 0.95));
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            width: 820px;
+        }
+
+        .team-section {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            padding: 12px 18px;
+            position: relative;
+        }
+
+        .team-section.right {
+            flex-direction: row-reverse;
+            text-align: right;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* ไฟแสดงสิทธิ์การเสิร์ฟ */
+        .serve-light {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 45px;
+            background: transparent;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+        .team-section.left .serve-light { left: 0; }
+        .team-section.right .serve-light { right: 0; }
+        
+        .active-serve {
+            background: #00ffcc;
+            box-shadow: 0 0 15px #00ffcc;
+        }
+
+        /* โลโก้ */
+        .team-logo {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            margin: 0 12px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        /* ข้อมูลทีม */
+        .team-info {
+            flex: 1;
+            overflow: hidden;
+        }
+        .country-tag {
+            font-size: 11px;
+            color: #00ffcc;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .player-name {
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* เซ็ตที่ชนะ */
+        .set-box {
+            font-family: 'Teko', sans-serif;
+            font-size: 26px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffcc00;
+            padding: 0 12px;
+            border-radius: 6px;
+            margin: 0 12px;
+            line-height: 1.2;
+        }
+
+        /* คะแนนหลัก */
+        .score-box {
+            font-family: 'Teko', sans-serif;
+            font-size: 64px;
+            line-height: 1;
+            width: 75px;
+            text-align: center;
+            background: #000000;
+            color: #ffffff;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        /* ตรงกลาง VS */
+        .vs-divider {
+            background: linear-gradient(180deg, #d32f2f, #9a0007);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 18px;
+            font-family: 'Teko', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px rgba(211, 47, 47, 0.5);
+        }
+    </style>
+</head>
 <body>
-        <div class="language-switcher">
-            <button class="lang-btn" data-lang="th">
-                🇹🇭
-            </button>
-            <button class="lang-btn" data-lang="en">
-                🇬🇧
-            </button>
-            <button class="lang-btn" data-lang="ko">
-                🇰🇷
-            </button>
-            <button class="lang-btn" data-lang="my">
-                🇲🇲
-            </button>
-        </div>
-        <div class="main-wrapper">
-            <div class="app-container">
-                <div class="header-section">
-                    <div class="logo-container">
-                        <div class="logo">
-                            <img src="logo.png" alt="Logo">
-                        </div>
-                    </div>
-                    <div class="banner-image">
-                        📖
-                    </div>
-                    <h1 class="camp-title" id="campTitle">
-                        ค่ายคริสเตียน 2024
-                    </h1>
-                </div>
-                <div class="bible-verse-section">
-                    <div class="bible-verse-title" id="bibleVerse">
-                        มัทธิว 28:19-20
-                    </div>
-                    <div class="bible-verse-text" id="bibleText">
-                        "เหตุฉะนั้นท่านทั้งหอนชนทั้งปวงให้เป็นสาวกของเรา... และดูเถิด เราจะอยู่กับท่านทั้งหลายทุกวันไป จนสิ้นยุคนี้"
-                    </div>
-                </div>
-                <form id="registrationForm">
-                    <div class="form-card">
-                        <h2 class="card-title" data-lang-key="personalInfo">
-                            📋 ข้อมูลส่วนตัว
-                        </h2>
-                        <div class="form-group">
-                            <label class="form-label" for="fullName">
-                                <span data-lang-key="fullName">
-                                    ชื่อ - นามสกุล
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="text" id="fullName" class="form-input" required data-placeholder-key="fullNamePlaceholder">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="nickname">
-                                <span data-lang-key="nickname">
-                                    ชื่อเล่น
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="text" id="nickname" class="form-input" required data-placeholder-key="nicknamePlaceholder">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="birthdate">
-                                <span data-lang-key="birthdate">
-                                    วันเกิด
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="date" id="birthdate" class="form-input" required>
-                            <div id="ageDisplay" class="age-display hidden">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span data-lang-key="gender">
-                                    เพศ
-                                </span> 
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <div class="radio-group">
-                                <div class="radio-option">
-                                    <input type="radio" id="genderMale" name="gender" value="male" required>
-                                    <label for="genderMale">
-                                        <span data-lang-key="male">
-                                            👨 ชาย
-                                        </span>
-                                    </label>
-                                </div>
-                                <div class="radio-option">
-                                    <input type="radio" id="genderFemale" name="gender" value="female" required>
-                                    <label for="genderFemale">
-                                        <span data-lang-key="female">
-                                            👩 หญิง
-                                        </span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="status">
-                                <span data-lang-key="status">
-                                    สถานะ
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <select id="status" class="form-select" required>
-                                <option value="" data-lang-key="selectStatus">
-                                    -- เลือกสถานะ --
-                                </option>
-                                <option value="student" data-lang-key="student">
-                                    🎒 นักเรียน
-                                </option>
-                                <option value="university" data-lang-key="university">
-                                    📚 นักศึกษา
-                                </option>
-                                <option value="working" data-lang-key="working">
-                                    💼 วัยทำงาน
-                                </option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="phone">
-                                <span data-lang-key="phone">
-                                    เบอร์โทรศัพท์
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="tel" id="phone" class="form-input" required placeholder="0xx-xxx-xxxx">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="lineFacebook">
-                                <span data-lang-key="lineFacebook">
-                                    LINE / Facebook
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="text" id="lineFacebook" class="form-input" required data-placeholder-key="lineFacebookPlaceholder">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span data-lang-key="photo">
-                                    รูปประจำตัว
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <div class="file-upload-wrapper">
-                                <div class="file-upload-btn" data-lang-key="selectPhoto">
-                                    📷 เลือกรูปภาพ
-                                </div>
-                                <input type="file" id="photoUpload" accept="image/*" required>
-                            </div>
-                            <div id="photoPreview" class="image-preview hidden">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-card">
-                        <h2 class="card-title" data-lang-key="churchInfo">
-                            ⛪ ข้อมูลคริสตกร
-                        </h2>
-                        <div class="form-group">
-                            <label class="form-label" for="church">
-                                <span data-lang-key="church">
-                                    คริสตจักรที่สังกัด
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <select id="church" class="form-select" required>
-                                <option value="" data-lang-key="selectChurch">
-                                    -- เลือกคริสตจักร --
-                                </option>
-                                <option value="bangkok">
-                                    กรุงเทพ / Bangkok
-                                </option>
-                                <option value="ubon">
-                                    อุบล / Ubon
-                                </option>
-                                <option value="chiangrai">
-                                    เชียงราย / Chiang Rai
-                                </option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="beliefStatus">
-                                <span data-lang-key="beliefStatus">
-                                    สถานะความเชื่อ
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <select id="beliefStatus" class="form-select" required>
-                                <option value="" data-lang-key="selectBeliefStatus">
-                                    -- เลือกสถานะ --
-                                </option>
-                                <option value="interested" data-lang-key="interested">
-                                    ผู้สนใจ
-                                </option>
-                                <option value="christian" data-lang-key="christian">
-                                    คริสเตียน
-                                </option>
-                            </select>
-                        </div>
-                        <div id="welcomeMessage" class="welcome-message hidden" data-lang-key="welcomeMsg">
-                            🎉 ยินดีต้อนรับสู่ครอบครัวของพระเจ้า! เรายินดีที่จะได้พบคุณในค่ายนี้
-                        </div>
-                        <div id="beliefDurationSection" class="conditional-section hidden">
-                            <div class="form-group">
-                                <label class="form-label" for="beliefDuration">
-                                    <span data-lang-key="yearsChristian">
-                                        เป็นคริสเตียนมาแล้วกี่ปี
-                                    </span>
-                                    <span class="required">
-                                        *
-                                    </span>
-                                </label>
-                                <select id="beliefDuration" class="form-select">
-                                    <option value="" data-lang-key="selectYears">
-                                        -- เลือกระยะเวลา --
-                                    </option>
-                                    <option value="lessThan1" data-lang-key="lessThan1">
-                                        ยังไม่ถึง 1 ปี
-                                    </option>
-                                    <option value="oneToThree" data-lang-key="oneToThree">
-                                        1-3 ปี
-                                    </option>
-                                    <option value="moreThan3" data-lang-key="moreThan3">
-                                        มากกว่า 3 ปี
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                        <div id="serviceSection" class="conditional-section hidden">
-                            <div class="form-group">
-                                <label class="form-label" for="serviceExperience">
-                                    <span data-lang-key="serviceExp">
-                                        ประสบการณ์การรับใช้
-                                    </span>
-                                </label>
-                                <textarea id="serviceExperience" class="form-textarea" data-placeholder-key="serviceExpPlaceholder">    
-                                </textarea>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">
-                                    <span data-lang-key="serviceAreas">
-                                        ด้านที่เคยรับใช้
-                                    </span>
-                                </label>
-                                <div class="checkbox-group">
-                                    <div class="checkbox-option">
-                                        <input type="checkbox" id="serviceMusic" value="music">
-                                        <label for="serviceMusic">
-                                            <span data-lang-key="music">
-                                                🎵 ดนตรี
-                                            </span>
-                                        </label>
-                                    </div>
-                                    <div class="checkbox-option">
-                                        <input type="checkbox" id="serviceMedia" value="media">
-                                        <label for="serviceMedia">
-                                            <span data-lang-key="media">
-                                                📹 สื่อ
-                                            </span>
-                                        </label>
-                                    </div>
-                                    <div class="checkbox-option">
-                                        <input type="checkbox" id="serviceLeader" value="leader">
-                                        <label for="serviceLeader"><span data-lang-key="groupLeader">
-                                            👥 ผู้นำกลุ่ม
-                                        </span>
-                                    </label>
-                                </div>
-                                <div class="checkbox-option">
-                                    <input type="checkbox" id="serviceOther" value="other">
-                                    <label for="serviceOther">
-                                        <span data-lang-key="other">
-                                            ✨ อื่นๆ
-                                        </span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-card">
-                        <h2 class="card-title" data-lang-key="healthInfo">
-                            🏥 ข้อมูลสุขภาพ
-                        </h2>
-                        <div class="form-group">
-                            <label class="form-label" for="medicalConditions">
-                                <span data-lang-key="medicalConditions">
-                                    โรคประจำตัว / ยาที��ต้องรับประทาน
-                                </span>
-                            </label>
-                            <textarea id="medicalConditions" class="form-textarea" data-placeholder-key="medicalPlaceholder">     
-                            </textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="foodAllergies">
-                                <span data-lang-key="foodAllergies">
-                                    อาหารที่แพ้
-                                </span>
-                            </label>
-                            <textarea id="foodAllergies" class="form-textarea" data-placeholder-key="allergyPlaceholder"> 
-                            </textarea>
-                        </div>
-                    </div>
-                    <div class="form-card">
-                        <h2 class="card-title" data-lang-key="emergencyContact">
-                            📞 ผู้ติดต่อฉุกเฉิน
-                        </h2>
-                        <div class="form-group">
-                            <label class="form-label" for="emergencyName">
-                                <span data-lang-key="emergencyName">
-                                    ชื่อผู้ติดกเฉิน
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="text" id="emergencyName" class="form-input" required data-placeholder-key="emergencyNamePlaceholder">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="emergencyPhone">
-                                <span data-lang-key="emergencyPhone">
-                                    เบอร์ติดต่อฉุกเฉิน
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="tel" id="emergencyPhone" class="form-input" required placeholder="0xx-xxx-xxxx">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="emergencyRelation">
-                                <span data-lang-key="emergencyRelation">
-                                    ความสัมพ��นธ์
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <input type="text" id="emergencyRelation" class="form-input" required data-placeholder-key="relationPlaceholder">
-                        </div>
-                    </div>
-                    <div class="form-card">
-                        <h2 class="card-title" data-lang-key="payment">
-                            💳 การชำระเงิน
-                        </h2>
-                        <div id="paymentAmountDisplay" class="payment-amount-box">
-                            <div class="payment-amount-label" data-lang-key="paymentAmount">
-                                ค่าลงทะเบียน
-                            </div>
-                            <div class="payment-amount-value" id="paymentAmountValue">
-                                -
-                            </div>
-                        </div>
-                        <div class="qr-code-section">
-                            <div class="qr-code-header" data-lang-key="scanQR">
-                                📱 สแกน QR Code เพื่อชำระเงิน
-                            </div>
-                            <div class="qr-code-container">
 
-                            </div>
-                            <div class="qr-code-note" data-lang-key="qrNote">
-                                สแกนเพื่อชำระเงินและถ่ายหลักฐานการโอนเงิน
-                            </div>
-                        </div>
-                        <div class="form-group" style="margin-top: 25px;">
-                            <label class="form-label">
-                                <span data-lang-key="paymentSlip">
-                                    สลิปโอนเงิน
-                                </span>
-                                <span class="required">
-                                    *
-                                </span>
-                            </label>
-                            <div class="file-upload-wrapper">
-                                <div class="file-upload-btn" data-lang-key="selectSlip">
-                                    🧾 เลือกสลิปการโอนเงิน
-                                </div>
-                                <input type="file" id="paymentSlip" accept="image/*" required>
-                            </div>
-                            <div id="slipPreview" class="image-preview hidden">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-card">
-                        <div class="agreement-section">
-                            <div class="agreement-checkbox">
-                                <input type="checkbox" id="agreeCheckbox" required>
-                                <div class="agreement-text">
-                                    <span data-lang-key="agreement">
-                                        ข้าพเจ้ายอมรับและยินยอมปฏิบัติตาม
-                                    </span>
-                                    <span class="view-rules-link" id="viewRulesLink" data-lang-key="viewRules">
-                                        วัตถุประสงค์และกฎระเบียบค่าย
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <button type="submit" class="submit-btn" id="submitBtn" disabled data-lang-key="submitBtn">
-                            ส่งแบบฟอร์มลงทะเบียน
-                        </button>
-                    </div>
-                </form>
+    <div class="board-wrapper">
+        <!-- ฝั่งซ้าย -->
+        <div class="team-section left" id="sec1">
+            <div class="serve-light" id="serv1"></div>
+            <img id="imgLogo1" class="team-logo" src="" alt="Logo 1">
+            <div class="team-info">
+                <div class="country-tag" id="country1">THA</div>
+                <div class="player-name" id="name1">Kunlavut V.</div>
             </div>
+            <div class="set-box" id="set1">0</div>
+            <div class="score-box" id="score1">0</div>
         </div>
 
-        <div class="popup-overlay" id="validationPopup">
-            <div class="popup-content">
-                <div class="popup-header" data-lang-key="validationTitle">
-                    ⚠️ กรุณากรอกข้อมูลให้ครบถ้วน
-                </div>
-                <div class="popup-body">
-                    <p style="margin-bottom: 15px; font-weight: 600;" data-lang-key="validationMsg">
-                        ��้อมูลที่ยังไม่ได้กรอก:
-                    </p>
-                    <ul id="validationErrorList" class="error-list">
-                    </ul>
-                </div>
-                <div class="popup-buttons">
-                    <button type="button" class="popup-btn popup-btn-primary" id="closeValidationBtn" data-lang-key="ok">
-                        ตกลง
-                    </button>
-                </div>
+        <div class="vs-divider">VS</div>
+
+        <!-- ฝั่งขวา -->
+        <div class="team-section right" id="sec2">
+            <div class="serve-light" id="serv2"></div>
+            <img id="imgLogo2" class="team-logo" src="" alt="Logo 2">
+            <div class="team-info">
+                <div class="country-tag" id="country2">DEN</div>
+                <div class="player-name" id="name2">Viktor Axelsen</div>
             </div>
+            <div class="set-box" id="set2">0</div>
+            <div class="score-box" id="score2">0</div>
         </div>
-        
-        <div class="popup-overlay" id="rulesPopup">
-            <div class="popup-content">
-                <div class="popup-header" data-lang-key="rulesTitle">
-                    📜 วัตถุประสงค์และกฎระเบียบค่าย
-                </div>
-                <div class="popup-body" id="rulesContent">
-                </div>
-                <div class="popup-buttons">
-                    <button type="button" class="popup-btn popup-btn-primary" id="acceptRulesBtn" data-lang-key="acceptBtn">
-                        ยอมรับและปิด
-                    </button>
-                </div>
-            </div>
-        </div>
-        
-        <div class="popup-overlay" id="confirmPopup">
-            <div class="popup-content">
-                <div class="popup-header" data-lang-key="confirmTitle">
-                    ยืนยันการส่งข้อมูล
-                </div>
-                <div class="popup-body">
-                    <p data-lang-key="confirmMsg">
-                        กรุณาตรวจสอบข้อมูลของคุณให้ถูกต้องก่อนส่ง
-                    </p>
-                    <p style="margin-top: 15px; font-weight: 600;" data-lang-key="confirmQuestion">
-                        คุณต้องการส่งแบบฟอร์มลง���ะเบียนใช่หรือไม่?
-                    </p>
-                </div>
-                <div class="popup-buttons">
-                    <button type="button" class="popup-btn popup-btn-secondary" id="cancelSubmitBtn" data-lang-key="cancel">
-                        ยกเลิก
-                    </button>
-                    <button type="button" class="popup-btn popup-btn-primary" id="confirmSubmitBtn" data-lang-key="confirm">
-                        ยืนยันส่งข้อมูล
-                    </button>
-                </div>
-            </div>
-        </div>
-        
-        <div class="popup-overlay" id="loadingPopup">
-            <div class="popup-content">
-                <div class="popup-header" data-lang-key="loadingTitle">
-                    ⏳ กำลังส่งข้อมูล
-                </div>
-                <div class="spinner">
-                </div>
-                <div class="popup-body" style="text-align: center;" data-lang-key="pleaseWait">
-                    กรุณารอสักครู่...
-                </div>
-            </div>
-        </div>
-        
-        <div class="popup-overlay" id="successPopup">
-            <div class="popup-content">
-                <div class="success-icon">
-                    ✓
-                </div>
-                <div class="popup-header" data-lang-key="successTitle">
-                    🎉 ลงทะเบียนสำเร็จ!
-                </div>
-                <div class="popup-body" style="text-align: center;">
-                    <p data-lang-key="thankYou">
-                        ขอบคุณที่ลงทะเบียนค่ายคริสเตียน
-                    </p>
-                    <p style="margin-top: 10px;" data-lang-key="willContact">
-                        เราจะติดต่อกลับไปในเร็วๆ นี้
-                    </p>
-                    <p style="margin-top: 15px; font-weight: 600; color: #667eea;" data-lang-key="godBless">
-                        พระเจ้าอวยพรคุณ! 🙏
-                    </p>
-                </div>
-                <div class="popup-buttons">
-                    <button type="button" class="popup-btn popup-btn-primary" id="closeSuccessBtn" data-lang-key="close">
-                        ปิด
-                    </button>
-                </div>
-            </div>
-        </div>
-        <script src="lang.js"></script>
-        <script src="i18n.js"></script>
-    </body>
+    </div>
+
+    <script>
+        function updateBoard() {
+            if(localStorage.getItem('badmintonData')) {
+                const data = JSON.parse(localStorage.getItem('badmintonData'));
+                document.getElementById('country1').innerText = data.country1;
+                document.getElementById('name1').innerText = data.name1;
+                document.getElementById('set1').innerText = data.set1;
+                document.getElementById('score1').innerText = data.score1;
+
+                document.getElementById('country2').innerText = data.country2;
+                document.getElementById('name2').innerText = data.name2;
+                document.getElementById('set2').innerText = data.set2;
+                document.getElementById('score2').innerText = data.score2;
+
+                if(data.logo1) document.getElementById('imgLogo1').src = data.logo1;
+                if(data.logo2) document.getElementById('imgLogo2').src = data.logo2;
+
+                // จัดการไฟเสิร์ฟ
+                if(data.serving === 1) {
+                    document.getElementById('serv1').classList.add('active-serve');
+                    document.getElementById('serv2').classList.remove('active-serve');
+                } else if(data.serving === 2) {
+                    document.getElementById('serv1').classList.remove('active-serve');
+                    document.getElementById('serv2').classList.add('active-serve');
+                } else {
+                    document.getElementById('serv1').classList.remove('active-serve');
+                    document.getElementById('serv2').classList.remove('active-serve');
+                }
+            }
+        }
+        setInterval(updateBoard, 300);
+        updateBoard();
+    </script>
+</body>
 </html>
